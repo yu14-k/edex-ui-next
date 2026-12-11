@@ -543,7 +543,34 @@ class Terminal {
                 ws.on("close", (code, reason) => {
                     this.ondisconnected(code, reason);
                 });
+                // Keystrokes from the renderer into the PTY. This *is* the terminal
+                // (a shell is supposed to execute what the user types), so the sink
+                // is intentional — see docs/SECURITY.md for why the CodeQL
+                // "code injection" alert on this line is dismissed as by-design.
+                // What is NOT intentional: accepting arbitrary payload shapes from
+                // the socket. Only strings and Buffers are valid keystroke data;
+                // anything else is dropped and counted.
+                let _rejectedFrames = 0;
                 ws.on("message", msg => {
+                    const isBuffer = typeof Buffer !== "undefined" && Buffer.isBuffer(msg);
+                    const isString = typeof msg === "string";
+                    if (!isBuffer && !isString) {
+                        _rejectedFrames++;
+                        if (_rejectedFrames <= 5) {
+                            console.warn(`Terminal websocket: ignoring non-text frame (${Object.prototype.toString.call(msg)})`);
+                        }
+                        return;
+                    }
+                    // Guard against a pathological single frame (a 100 MB paste
+                    // would otherwise block the PTY write path).
+                    const length = isBuffer ? msg.length : msg.length;
+                    if (length > 1024 * 1024) {
+                        _rejectedFrames++;
+                        if (_rejectedFrames <= 5) {
+                            console.warn(`Terminal websocket: ignoring oversized frame (${length} bytes)`);
+                        }
+                        return;
+                    }
                     this.tty.write(msg);
                 });
                 this.tty.onData(data => {

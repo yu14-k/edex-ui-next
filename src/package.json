@@ -44,10 +44,17 @@
     "systeminformation": "^5.33.19",
     "username": "7.0.0",
     "which": "7.0.0",
-    "ws": "^8.22.2"
+    "ws": "^8.23.2"
   },
   "devDependencies": {
     "electron": "45.2.3",
     "pdfjs-dist": "^6.5.438"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "glob": "^15.0.3",
+    "minimatch": "^11.0.10",
+    "tar": "^8.1.7",
+    "rimraf": "^6.1.4"
   }
 }

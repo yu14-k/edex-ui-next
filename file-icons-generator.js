@@ -191,22 +191,45 @@ function matchIcon(filename) {\n`;
 
 // Parse the configuration file of file-icons/atom
 let atomConfig = CSON.parse(fs.readFileSync(path.join(__dirname, "file-icons", "atom", "config.cson"), {encoding: "utf8"}));
+
+// Emitting a rule as `if (${matcher}.test(...))` splices configured regex source
+// straight into generated JavaScript — a code-injection sink, and CodeQL flagged
+// all six call sites. The generator now emits a *string literal* argument instead:
+//   new RegExp(<JSON.stringify(source)>, "<flags>")
+// so no matter what the CSON contains, it can only ever become a pattern, never
+// executable code. Icon names are JSON-encoded for the same reason.
+function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Normalise a matcher (string or RegExp) into {source, flags}.
+function matcherParts(matcher, suffix) {
+    if (matcher instanceof RegExp) {
+        return { source: matcher.source, flags: matcher.flags || "" };
+    }
+    // Strings from the icon configs are treated as literals anchored at the end.
+    return { source: escapeRegExp(matcher) + (suffix || ""), flags: "i" };
+}
+
+function addRule(matcher, icon, suffix) {
+    const parts = matcherParts(matcher, suffix);
+    // JSON.stringify both arguments: the generated line contains data, not code.
+    fileIconsMatchScript +=
+        "    if (new RegExp(" + JSON.stringify(parts.source) + ", " + JSON.stringify(parts.flags) + ").test(filename)) { return " + JSON.stringify(icon) + "; }\n";
+}
+
 Object.keys(atomConfig.directoryIcons).forEach(key => {
     let config = atomConfig.directoryIcons[key];
     if (config.icon.startsWith("_")) config.icon = config.icon.substr(1);
     if (Array.isArray(config.match)) {
-        config.match.forEach(key => {
-            let match = key[0];
-            if (typeof match === "string") match = new RegExp(match.replace(/\./g, "\\.")+"$", "i"); // lgtm [js/incomplete-sanitization]
-            fileIconsMatchScript += `    if (${match}.test(filename)) { return "${config.icon}"; }\n`;
-        });
+        config.match.forEach(key => addRule(key[0], config.icon, "$"));
     } else {
-        if (typeof config.match === "string") config.match = new RegExp(config.match.replace(/\./g, "\\.")+"$", "i"); // lgtm [js/incomplete-sanitization]
-        fileIconsMatchScript += `    if (${config.match}.test(filename)) { return "${config.icon}"; }\n`;
+        if (typeof config.match === "string") addRule(config.match, config.icon, "$");
+        else addRule(config.match, config.icon);
 
         if (config.alias) {
-            if (typeof config.alias === "string") config.alias = new RegExp(config.alias.replace(/\./g, "\\.")+"$", "i"); // lgtm [js/incomplete-sanitization]
-            fileIconsMatchScript += `    if (${config.alias}.test(filename)) { return "${config.icon}"; }\n`;
+            if (typeof config.alias === "string") addRule(config.alias, config.icon, "$");
+            else addRule(config.alias, config.icon);
         }
     }
 });
@@ -214,18 +237,14 @@ Object.keys(atomConfig.fileIcons).forEach(key => {
     let config = atomConfig.fileIcons[key];
     if (config.icon.startsWith("_")) config.icon = config.icon.substr(1);
     if (Array.isArray(config.match)) {
-        config.match.forEach(key => {
-            let match = key[0];
-            if (typeof match === "string") match = new RegExp(match.replace(/\./g, "\\.")+"$", "i"); // lgtm [js/incomplete-sanitization]
-            fileIconsMatchScript += `    if (${match}.test(filename)) { return "${config.icon}"; }\n`;
-        });
+        config.match.forEach(key => addRule(key[0], config.icon, "$"));
     } else {
-        if (typeof config.match === "string") config.match = new RegExp(config.match.replace(/\./g, "\\.")+"$", "i"); // lgtm [js/incomplete-sanitization]
-        fileIconsMatchScript += `    if (${config.match}.test(filename)) { return "${config.icon}"; }\n`;
+        if (typeof config.match === "string") addRule(config.match, config.icon, "$");
+        else addRule(config.match, config.icon);
 
         if (config.alias) {
-            if (typeof config.alias === "string") config.alias = new RegExp(config.alias.replace(/\./g, "\\.")+"$", "i"); // lgtm [js/incomplete-sanitization]
-            fileIconsMatchScript += `    if (${config.alias}.test(filename)) { return "${config.icon}"; }\n`;
+            if (typeof config.alias === "string") addRule(config.alias, config.icon, "$");
+            else addRule(config.alias, config.icon);
         }
     }
 });
