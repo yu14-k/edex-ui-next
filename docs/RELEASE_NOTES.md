@@ -59,6 +59,45 @@ chmod +x eDEX-UI-Linux-x86_64.AppImage
 
 ## 本次更新内容 / What's new
 
+### v2.6.1（安全补丁 / security & correctness patch）
+
+只修问题，不加功能。界面与上一版一致。
+
+**安全**
+- **依赖漏洞归零**：根仓库与 `src/` 的 `npm audit` 均为 **0**。
+  `cross-spawn@7.0.x`（Windows 命令注入，且处在**运行时**链路：`shell-env`/`username` → `execa`）
+  通过 `overrides` 强制到 `^7.1.2`；`tar` / `glob` / `minimatch` / `brace-expansion` / `ip-address` /
+  `rimraf` / `node-gyp` 同类处置。`ws` 升到 `^8.23.2`（无界 pong 响应导致的内存耗尽）。
+- **弃用依赖移除**：`electron-rebuild@3.2.9`（官方已弃用并带 high 告警）
+  → `@electron/rebuild@4.2.1`，同名 bin，安装脚本无需改动。
+- **CodeQL 8 条告警归零**：
+  - `file-icons-generator.js` 6 条：生成器不再把图标配置拼进 `if (${match}.test(...))`，
+    改为生成 `new RegExp(JSON.stringify(source), JSON.stringify(flags))`，匹配串做完整正则转义，
+    icon 名同样 JSON 编码 —— 配置内容只能变成模式，不能变成代码（已用注入 payload 单测验证）。
+  - `lib/fsutil.js` 1 条：删除 `spawnSync("cmd", ["/c","rmdir",...])` 的 shell 回退，
+    改为纯 JS 递归删除（不跟随符号链接、深度上限、逐层校验、失败重试）。
+  - `terminal.class.js` 1 条：把 WebSocket 按键写入 PTY 正是终端的功能，保留行为，
+    补帧校验（仅接受 `string`/`Buffer`，单帧 1 MB 上限）后按设计接受该告警。
+  逐条理由见 [SECURITY-TRIAGE.md](SECURITY-TRIAGE.md)。
+
+**性能**
+- **慢指标加 TTL 缓存**。升级后实测（Windows）：`networkInterfaces` 3.8 s、`processes` 1.2 s。
+  这些几乎不变的指标原本每轮重新采集，且单采集进程下慢调用会阻塞后面排队的调用
+  —— 设置面板打开时 `networkInterfaces` 要等 8.4 s。现在静态类指标走 TTL 缓存
+  （CPU/主板/机箱 300 s，网卡/磁盘 30 s，文件系统/电池 15 s），命中耗时 **2 ms**。
+- 设置面板的网络接口列表对失败调用兜底，不会再因为一次慢采集而无法打开。
+
+**引擎与依赖**
+- Electron **45.7.0**（Chromium M156，仍在官方支持窗口）
+- systeminformation 5.33.34、maxmind 5.1.1、ws 8.23.2、node-abi / terser 跟进
+
+**元数据（影响「能不能被找到」）**
+- README 重写：**所有下载徽章指向本仓库**（此前指向上游 v2.2.8，新访客点下载装到的是 2021 年的包）；
+  版本号、功能清单、Q&A、构建说明、许可章节同步更新。
+- 两份 `package.json` 的 description 去掉过期的 “Electron 31”。
+- `FUNDING.yml` 不再指向已归档的原作者。
+- 仓库 description 与 topics 补齐（GitHub 搜索命中的唯一入口）。
+
 ### v2.6.0（可定制化 / customization）
 
 把「布局、主题、模块」从写死在代码里，变成**声明式、可校验、可热切换**。不配置就跟以前完全一样。

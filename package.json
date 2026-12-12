@@ -1,7 +1,7 @@
 {
   "name": "edex-ui",
   "productName": "eDEX-UI",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "description": "A science fiction desktop running everywhere. (fork: Electron 45 + security hardening + declarative customization)",
   "keywords": [
     "desktop",
