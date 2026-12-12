@@ -80,10 +80,11 @@ function handle(msg) {
         }
     }
 
-    // arg === undefined means "call with no arguments"
-    const call = (typeof msg.arg === "undefined") ? si[type]() : si[type](msg.arg);
-
-    Promise.resolve(call).then(res => {
+    // Invoke inside the promise chain: some si calls throw synchronously (bad
+    // arguments, missing WMI on Windows) and that must not kill the worker loop.
+    Promise.resolve()
+        .then(() => (typeof msg.arg === "undefined") ? si[type]() : si[type](msg.arg))
+        .then(res => {
         if (ttl && res !== null && res !== undefined) {
             cache.set(key, { at: Date.now(), value: res });
         }

@@ -1,0 +1,31 @@
+# winget manifest for eDEX-UI Next.
+#
+# This directory is the source of truth for the manifest submitted to
+# microsoft/winget-pkgs (manifests/e/eDEX-UI-Next/...). Keep it in sync with
+# package.json's version and the SHA256 from the matching GitHub release.
+#
+# Submit with (after forking microsoft/winget-pkgs):
+#   wingetcreate update eDEX-UI-Next.eDEX-UI-Next --urls <installer-url> --version <ver> --submit
+PackageIdentifier: yu14-k.eDEX-UI-Next
+PackageVersion: 2.6.1
+PackageLocale: en-US
+Publisher: yu14-k
+PublisherUrl: https://github.com/yu14-k
+PublisherSupportUrl: https://github.com/yu14-k/edex-ui-next/issues
+Author: Gabriel 'Squared' SAILLARD (upstream), yu14-k (maintainer)
+PackageName: eDEX-UI
+PackageUrl: https://github.com/yu14-k/edex-ui-next
+License: GPL-3.0
+LicenseUrl: https://github.com/yu14-k/edex-ui-next/blob/main/LICENSE
+Copyright: Copyright (c) 2017-2021 Gabriel 'Squared' SAILLARD; fork modifications (c) yu14-k
+ShortDescription: A fullscreen sci-fi terminal emulator and system monitor.
+Description: eDEX-UI is a fullscreen, cross-platform terminal emulator and system monitor styled as a sci-fi computer interface. This is the maintained fork of the archived upstream project, migrated to Electron 45 with declarative layout/theme customization, live theme switching, and a runtime smoke-test suite.
+Tags:
+- terminal
+- terminal-emulator
+- system-monitor
+- sci-fi
+- electron
+- dashboard
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

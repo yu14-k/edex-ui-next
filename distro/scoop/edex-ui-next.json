@@ -1,0 +1,37 @@
+{
+    "version": "2.6.1",
+    "description": "A fullscreen sci-fi terminal emulator and system monitor (maintained fork of the archived eDEX-UI).",
+    "homepage": "https://github.com/yu14-k/edex-ui-next",
+    "license": "GPL-3.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/yu14-k/edex-ui-next/releases/download/v2.6.1/eDEX-UI-Windows-x64.exe",
+            "hash": "e110031bc884ff32735365ad68042679cd0ef24e59bcdcf91f3e90c800bf5792"
+        }
+    },
+    "installer": {
+        "script": "Expand-7zipArchive \"$dir\\$fname\" -Removal"
+    },
+    "bin": "eDEX-UI.exe",
+    "shortcuts": [
+        [
+            "eDEX-UI.exe",
+            "eDEX-UI"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/yu14-k/edex-ui-next"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/yu14-k/edex-ui-next/releases/download/v$version/eDEX-UI-Windows-x64.exe"
+            }
+        }
+    },
+    "notes": [
+        "Unsigned build: Windows SmartScreen warns on first launch (More info -> Run anyway).",
+        "Verify the download against SHA256SUMS.txt published with each release.",
+        "Config lives in %APPDATA%\\eDEX-UI (settings.json, layout.json, themes/, profiles/)."
+    ]
+}

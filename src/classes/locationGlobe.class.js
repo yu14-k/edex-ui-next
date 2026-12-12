@@ -230,6 +230,7 @@ class LocationGlobe {
     updateConns() {
         if (!window.mods.globe.globe || window.mods.netstat.offline) return false;
         window.si.networkConnections().then(conns => {
+        if (!Array.isArray(conns)) return;
             let newconns = [];
             conns.forEach(conn => {
                 let ip = conn.peeraddress;

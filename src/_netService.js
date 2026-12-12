@@ -15,14 +15,12 @@ class NetService {
 
         // Init GeoIP backend (MaxMind GeoLite2)
         try {
-            const geolite2 = require("geolite2-redist");
             const maxmind = require("maxmind");
-            // geolite2-redist 4 takes an options object (path/dbList) instead of a
-            // bare directory string, and `open()` accepts the download dir as 3rd arg.
+            const geoip = require("./_geoip.js");
+            // GeoIP is optional: the globe simply shows fewer markers when the
+            // database is unavailable (offline machine, mirror rate-limited).
             const geoDir = path.join(app.getPath("userData"), "geoIPcache");
-            geolite2.downloadDbs({ path: geoDir, dbList: ["GeoLite2-City"] }).then(() => {
-                return geolite2.open("GeoLite2-City", p => maxmind.open(p), geoDir);
-            }).then(lookup => {
+            geoip.ensureDatabase(geoDir).then(dbPath => maxmind.open(dbPath)).then(lookup => {
                 this._geoLookup = lookup;
                 this._geoReady = true;
                 console.log("NetService: GeoIP database loaded");
@@ -31,7 +29,7 @@ class NetService {
                 this._geoReady = false;
             });
         } catch (e) {
-            console.warn("NetService: geolite2/maxmind unavailable:", e && e.message ? e.message : e);
+            console.warn("NetService: maxmind unavailable:", e && e.message ? e.message : e);
         }
     }
 

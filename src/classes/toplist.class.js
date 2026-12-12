@@ -24,6 +24,7 @@ class Toplist {
 
         this.currentlyUpdating = true;
         window.si.processes().then(data => {
+        if (!data) return;
             if (window.settings.excludeThreadsFromToplist === true) {
                 data.list = data.list.sort((a, b) => {
                     return (a.pid-b.pid);
@@ -116,6 +117,7 @@ class Toplist {
             if (currentlyUpdating) return;
             currentlyUpdating = true;
             window.si.processes().then(data => {
+        if (!data) return;
                 if (window.settings.excludeThreadsFromToplist === true) {
                     data.list = data.list.sort((a, b) => {
                         return (a.pid - b.pid);

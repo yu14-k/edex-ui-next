@@ -74,6 +74,13 @@ class Netstat {
         window.si.networkInterfaces().then(async data => {
             let offline = false;
 
+            // A failed or timed-out si call resolves to null; keep the panel in its
+            // last state instead of throwing on every poll.
+            if (!Array.isArray(data) || data.length === 0) {
+                this.updating = false;
+                return;
+            }
+
             let net = data[0];
             let netID = 0;
 

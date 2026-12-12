@@ -629,10 +629,12 @@ function initSystemInformationProxy() {
                     let id = helpers.nanoid();
                     // A failed/dropped worker reply must still settle the promise,
                     // otherwise the calling module silently stops updating forever.
+                    // 30s (not 10s): a cold `networkInterfaces` on Windows takes ~4s,
+                    // and at startup several slow calls queue behind each other.
                     const timer = setTimeout(() => {
                         ipc.off && ipc.off("systeminformation-reply-" + id);
                         resolve(null);
-                    }, 10000);
+                    }, 30000);
                     ipc.once("systeminformation-reply-"+id, (res) => {
                         clearTimeout(timer);
                         if (callback) {

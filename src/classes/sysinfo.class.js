@@ -83,6 +83,7 @@ class Sysinfo {
     }
     updateBattery() {
         window.si.battery().then(bat => {
+        if (!bat) return;
             let indicator = document.querySelector("#mod_sysinfo > div:last-child > h2");
             if (bat.hasBattery) {
                 if (bat.isCharging) {

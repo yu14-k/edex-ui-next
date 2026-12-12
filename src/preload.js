@@ -164,7 +164,8 @@ const services = {
     },
     shell: {
         openPath: (p) => ipc.invoke("edex:shell:openPath", p),
-        openExternal: (url) => ipc.invoke("edex:shell:openExternal", url)
+        openExternal: (url) => ipc.invoke("edex:shell:openExternal", url),
+        showItemInFolder: (p) => ipc.invoke("edex:shell:showItemInFolder", p)
     },
     clipboard: {
         readText: () => ipc.invoke("edex:clipboard:readText"),
@@ -196,7 +197,8 @@ const services = {
         defaults: () => ipc.invoke("edex:config:defaults")
     },
     update: {
-        check: () => ipc.invoke("edex:update:check")
+        check: () => ipc.invoke("edex:update:check"),
+        download: (assetUrl, assetName) => ipc.invoke("edex:update:download", assetUrl, assetName)
     },
     net: {
         ping: (host, port, localAddr) => ipc.invoke("edex:net:ping", host, port, localAddr),

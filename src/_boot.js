@@ -146,6 +146,12 @@ function registerBridgeIpc() {
         }
         return false;
     });
+    ipc.handle("edex:shell:showItemInFolder", (e, p) => {
+        if (!fromMain(e)) throw new Error("unauthorized");
+        if (!isStr(p) || p.length === 0) return false;
+        shell.showItemInFolder(p);
+        return true;
+    });
 
     ipc.handle("edex:clipboard:readText", (e) => { if (!fromMain(e)) throw new Error("unauthorized"); return clipboard.readText(); });
     ipc.handle("edex:clipboard:writeText", (e, text) => {
@@ -252,9 +258,15 @@ function registerBridgeIpc() {
                 res.on("end", () => {
                     try {
                         const release = JSON.parse(rawData.toString());
+                        // Expose the assets so the assisted updater can pick the
+                        // installer for this platform without hard-coding names.
+                        const assets = Array.isArray(release.assets) ? release.assets.map(a => ({
+                            name: a.name, url: a.browser_download_url, size: a.size
+                        })) : [];
                         resolve({
                             tag_name: release.tag_name || "",
                             html_url: release.html_url || "",
+                            assets,
                             // Used by the renderer as the "download" fallback
                             releasesUrl
                         });
@@ -264,6 +276,62 @@ function registerBridgeIpc() {
                 });
             }).on("error", () => resolve(null));
         });
+    });
+
+    // Assisted update: download the platform installer next to the user, verify it
+    // against the release's SHA256SUMS.txt, then reveal it in the file manager.
+    // Deliberately NOT a silent self-updater: the binaries are unsigned, so an
+    // unattended replace would have no verification and no rollback path.
+    ipc.handle("edex:update:download", async (e, assetUrl, assetName) => {
+        if (!fromMain(e)) throw new Error("unauthorized");
+        if (!isStr(assetUrl) || !assetUrl.startsWith("https://github.com/")) throw new Error("invalid url");
+        if (!isStr(assetName) || assetName.length > 128 || !/^[A-Za-z0-9._-]+$/.test(assetName)) throw new Error("invalid name");
+
+        const https = require("https");
+        const crypto = require("crypto");
+        const dir = path.join(app.getPath("downloads"), "eDEX-UI");
+        fs.mkdirSync(dir, { recursive: true });
+        const target = path.join(dir, assetName);
+
+        const fetchTo = (u, out, redirects) => new Promise((resolve, reject) => {
+            if (redirects > 5) return reject(new Error("too many redirects"));
+            https.get(u, { headers: { "User-Agent": "eDEX-UI Updater" } }, res => {
+                if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                    res.resume();
+                    return resolve(fetchTo(res.headers.location, out, redirects + 1));
+                }
+                if (res.statusCode !== 200) {
+                    res.resume();
+                    return reject(new Error(`HTTP ${res.statusCode}`));
+                }
+                const stream = fs.createWriteStream(out);
+                res.pipe(stream);
+                stream.on("finish", () => resolve(true));
+                stream.on("error", reject);
+            }).on("error", reject);
+        });
+
+        if (!(await fetchTo(assetUrl, target, 0))) throw new Error("download failed");
+
+        // Fetch SHA256SUMS.txt from the same release directory and compare.
+        const sumsUrl = assetUrl.replace(/\/[^/]+$/, "/SHA256SUMS.txt");
+        const sumsPath = path.join(dir, "SHA256SUMS.txt");
+        let verified = null;
+        try {
+            await fetchTo(sumsUrl, sumsPath, 0);
+            const line = fs.readFileSync(sumsPath, "utf-8").split(/\r?\n/)
+                .find(l => l.trim().endsWith(assetName));
+            if (line) {
+                const expected = line.trim().split(/\s+/)[0].toLowerCase();
+                const actual = crypto.createHash("sha256").update(fs.readFileSync(target)).digest("hex");
+                verified = (expected === actual);
+            }
+        } catch (err) {
+            verified = null; // checksum unavailable: report honestly, do not claim success
+        }
+
+        signale.info(`Update downloaded to ${target} (checksum ${verified === null ? "unavailable" : verified ? "OK" : "MISMATCH"})`);
+        return { path: target, verified };
     });
 
     ipc.handle("edex:net:ping", (e, host, port, localAddr) => {

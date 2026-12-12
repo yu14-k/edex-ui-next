@@ -31,6 +31,9 @@ class HardwareInspector {
     updateInfo() {
         window.si.system().then(d => {
             window.si.chassis().then(e => {
+                // Failed/timed-out si calls resolve to null; leave the panel alone
+                // rather than throwing on every poll.
+                if (!d || !e) return;
                 document.getElementById("mod_hardwareInspector_manufacturer").innerText = this._trimDataString(d.manufacturer);
                 document.getElementById("mod_hardwareInspector_model").innerText = this._trimDataString(d.model, d.manufacturer, e.type);
                 document.getElementById("mod_hardwareInspector_chassis").innerText = e.type;
@@ -38,6 +41,7 @@ class HardwareInspector {
         });
     }
     _trimDataString(str, ...filters) {
+        if (typeof str !== "string") return "";
         return str.trim().split(" ").filter(word => {
             if (typeof filters !== "object") return true;
 

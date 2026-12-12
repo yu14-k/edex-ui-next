@@ -54,3 +54,7 @@ src/node_modules
 
 # Generated browser bundles (npm run vendor)
 src/assets/vendor/pdfjs
+
+# Scratch dirs used by ad-hoc GeoIP/tar tests
+.geotest*/
+src/.geotest*/

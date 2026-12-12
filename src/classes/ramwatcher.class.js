@@ -39,6 +39,7 @@ class RAMwatcher {
         if (this.currentlyUpdating) return;
         this.currentlyUpdating = true;
         window.si.mem().then(data => {
+        if (!data) return;
             if (Math.abs((data.free + data.used) - data.total) > 1) {
                 console.warn("RAM Watcher: memory values seem inconsistent (free+used != total)");
             }
