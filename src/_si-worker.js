@@ -11,6 +11,40 @@
 
 const si = require("systeminformation");
 
+// Some systeminformation calls are expensive on Windows (they shell out):
+// measured here `networkInterfaces` ~3.8 s, `processes` ~1.2 s, `currentLoad`
+// ~0.5 s. The values that barely change (interfaces, CPU model, chassis, disks)
+// were therefore re-fetched every poll, which is pure waste — and with a single
+// shared worker a slow call also delays every call queued behind it.
+//
+// TTL cache for those "static-ish" calls. Anything time-sensitive (currentLoad,
+// mem, networkStats, processes, fsStats, temperatures) is deliberately NOT cached.
+const STATIC_TTL_MS = {
+    system: 300 * 1000,
+    bios: 300 * 1000,
+    baseboard: 300 * 1000,
+    chassis: 300 * 1000,
+    cpu: 300 * 1000,
+    cpuFlags: 300 * 1000,
+    memLayout: 300 * 1000,
+    graphics: 300 * 1000,
+    osInfo: 300 * 1000,
+    versions: 300 * 1000,
+    users: 60 * 1000,
+    networkInterfaces: 30 * 1000,
+    blockDevices: 30 * 1000,
+    diskLayout: 30 * 1000,
+    fsSize: 15 * 1000,
+    battery: 15 * 1000,
+    networkGateway: 60 * 1000
+};
+
+const cache = new Map(); // key -> { at, value }
+
+function cacheKey(type, arg) {
+    return type + "|" + (typeof arg === "undefined" ? "" : JSON.stringify(arg));
+}
+
 // utilityProcess children get process.parentPort; fall back to process.send so
 // the file also works under plain cluster/child_process if it is ever used that way.
 const parent = process.parentPort || null;
@@ -36,10 +70,23 @@ function handle(msg) {
         return;
     }
 
+    const ttl = STATIC_TTL_MS[type];
+    const key = cacheKey(type, msg.arg);
+    if (ttl) {
+        const hit = cache.get(key);
+        if (hit && (Date.now() - hit.at) < ttl) {
+            reply({ id, res: hit.value });
+            return;
+        }
+    }
+
     // arg === undefined means "call with no arguments"
     const call = (typeof msg.arg === "undefined") ? si[type]() : si[type](msg.arg);
 
     Promise.resolve(call).then(res => {
+        if (ttl && res !== null && res !== undefined) {
+            cache.set(key, { at: Date.now(), value: res });
+        }
         reply({ id, res });
     }).catch(err => {
         // Reply with null so the renderer promise settles instead of leaking

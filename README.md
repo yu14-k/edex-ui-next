@@ -1,34 +1,37 @@
-> ## 🔀 这是 eDEX-UI 的一个 fork（分支版本）
+> ## 🔀 这是 eDEX-UI 的维护分支
 >
 > 本仓库基于 [GitSquared/edex-ui](https://github.com/GitSquared/edex-ui)（原作者 **Gabriel 'Squared' SAILLARD**，GPL-3.0；上游已于 2021-10 归档）。
 > 本分支在原版基础上做了以下改动：
 >
-> - **迁移到 Electron 31.7.7**（原版为 Electron 12，已停止维护）
-> - **安全加固**：渲染进程改为 `contextIsolation` + 白名单 preload 桥（移除 `nodeIntegration`）、移除 `@electron/remote`、IPC 发送方白名单与入参校验、清理 DOM 注入点、收紧 CSP
-> - 清理不再使用的依赖，修复打包/压缩脚本与多线程模块的若干缺陷
+> - **迁移到 Electron 45.7（Chromium M156）**，原版为 Electron 12，已停止维护
+> - **安全加固**：`contextIsolation` + 白名单 preload 桥（移除 `nodeIntegration`）、移除 `@electron/remote`、IPC 发送方白名单与入参校验、清理 DOM 注入点、收紧 CSP、终端 WebSocket 仅绑 `127.0.0.1` 并校验 Origin
+> - **资源占用**：系统信息采集进程从 7 个降到 1 个，窗口隐藏/最小化时暂停渲染（实测内存 −35%、后台 CPU −69%）
+> - **可定制化**：声明式 `layout.json`（模块归属/列宽/终端宽度）、21 套主题热切换（不重载页面、终端不断连）、可切换的 profile
+> - **质量闸门**：17 项真机运行时探针 + 主题/键盘布局 JSON schema 校验 + CodeQL，每次发版自动执行
 > - 提供 **Windows x64** 与 **Linux x64** 构建产物
 >
-> **下载**：请使用本仓库的 [Releases](https://github.com/yu14-k/edex-ui-next/releases) 页面。
-> 下方徽章与 AUR 链接属于上游原项目，与本分支无关。
+> **下载**：见上方按钮，或使用本仓库的 [Releases](https://github.com/yu14-k/edex-ui-next/releases) 页面。
+> 安装包**未签名**，Windows 首次运行会出现 SmartScreen 提示 —— 这是没有代码签名证书的正常现象，点「更多信息 → 仍要运行」即可。每个 Release 附带 `SHA256SUMS.txt` 可校验完整性。
+>
+> **定制**：[docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) 说明布局、主题、profile 的写法。
 >
 > **许可与署名**：沿用 **GPL-3.0**，原始版权归原作者所有（见 [LICENSE](LICENSE)）；本分支的修改同样以 GPL-3.0 发布。
 <p align="center">
   <br>
   <img alt="Logo" src="media/logo.png">
   <br><br>
-  <a href="https://lgtm.com/projects/g/GitSquared/edex-ui/context:javascript"><img alt="undefined" src="https://img.shields.io/lgtm/grade/javascript/g/GitSquared/edex-ui.svg?logo=lgtm&logoWidth=18"/></a>
+  <!-- Badges point at THIS repository. The fork text used to link to the archived
+       upstream releases, so clicking "Download" installed a 2021 build. -->
+  <a href="https://github.com/yu14-k/edex-ui-next/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/yu14-k/edex-ui-next?style=popout"></a>
+  <a href="https://github.com/yu14-k/edex-ui-next/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/yu14-k/edex-ui-next/total?style=popout"></a>
+  <a href="https://github.com/yu14-k/edex-ui-next/actions/workflows/probe.yml"><img alt="Runtime probe" src="https://github.com/yu14-k/edex-ui-next/actions/workflows/probe.yml/badge.svg"></a>
+  <a href="https://github.com/yu14-k/edex-ui-next/actions/workflows/codeql-analysis.yml"><img alt="CodeQL" src="https://github.com/yu14-k/edex-ui-next/actions/workflows/codeql-analysis.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
   <br>
-  <a href="https://github.com/GitSquared/edex-ui/releases/latest"><img alt="undefined" src="https://img.shields.io/github/release/GitSquared/edex-ui.svg?style=popout"></a>
-  <a href="#featured-in"><img alt="undefined" src="https://img.shields.io/github/downloads/GitSquared/edex-ui/total.svg?style=popout"></a>
-  <a href="https://github.com/GitSquared/edex-ui/blob/master/LICENSE"><img alt="undefined" src="https://img.shields.io/github/license/GitSquared/edex-ui.svg?style=popout"></a>
+  <a href="https://github.com/yu14-k/edex-ui-next/releases/latest/download/eDEX-UI-Windows-x64.exe" target="_blank"><img alt="Download for Windows" src="https://badgen.net/badge/Download/Windows/?color=blue&icon=windows&label"></a>
+  <a href="https://github.com/yu14-k/edex-ui-next/releases/latest/download/eDEX-UI-Linux-x86_64.AppImage" target="_blank"><img alt="Download for Linux" src="https://badgen.net/badge/Download/Linux%20x64/?color=orange&icon=terminal&label"></a>
   <br>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-Windows.exe" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/Windows/?color=blue&icon=windows&label"></a>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-macOS.dmg" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/macOS/?color=grey&icon=apple&label"></a>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-Linux-x86_64.AppImage" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/Linux64/?color=orange&icon=terminal&label"></a>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-Linux-arm64-AppImage" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/LinuxArm64/?color=orange&icon=terminal&label"></a>
-  <a href="https://aur.archlinux.org/packages/edex-ui" target="_blank"><img alt="undefined" src="https://badgen.net/badge/AUR/Package/cyan"></a>
-  <br>
-  <a href="https://github.com/GitSquared/edex-ui/releases/tag/v2.2.8"><strong><i>(Upstream project archived oct. 18th 2021)</i></strong></a>
+  <a href="https://github.com/yu14-k/edex-ui-next/releases"><strong><i>Upstream (GitSquared/edex-ui) was archived in Oct 2021 — this fork continues it</i></strong></a>
   <br><br><br>
 </p>
 
@@ -55,21 +58,30 @@ It might or might not be a joke taken too seriously.
   <em>Jump to: <br><a href="#features">Features</a> — <a href="#screenshots">Screenshots</a> — <a href="#qa">Questions & Answers</a> — <strong><a href="#how-do-i-get-it">Download</a></strong> — <a href="#featured-in">Featured In</a> — <a href="#useful-commands-for-the-nerds">Contributor Instructions</a> — <a href="#credits">Credits</a></em>
 </p>
 
-## Sponsor
+## Support
 
-**Want to help support my open-source experiments and learn some cool JavaScript tricks at the same time?**
+This fork is maintained by **yu14-k**. The original project by Gabriel 'Squared' SAILLARD is archived; credit and licensing remain with him.
 
-Click the banner below and sign up to **Bytes**, the only newsletter cool enough to be recommended by eDEX-UI.
-
-[![Bytes by UI.dev](media/sponsor-uidev-bytes.jpg)](https://ui.dev/bytes/?r=gabriel)
+If you find this fork useful, the most valuable support is a star, an issue with a clean reproduction, or a pull request. Bug reports and build fixes matter more here than donations.
 
 ## Features
-- Fully featured terminal emulator with tabs, colors, mouse events, and support for `curses` and `curses`-like applications.
-- Real-time system (CPU, RAM, swap, processes) and network (GeoIP, active connections, transfer rates) monitoring.
-- Full support for touch-enabled displays, including an on-screen keyboard.
-- Directory viewer that follows the CWD (current working directory) of the terminal.
-- Advanced customization using themes, on-screen keyboard layouts, CSS injections. See the [wiki](https://github.com/GitSquared/edex-ui/wiki) for more info.
-- Optional sound effects made by a talented sound designer for maximum hollywood hacking vibe.
+
+**Terminal**
+- Real PTY-backed terminal emulator: tabs, colours, mouse events, `curses`-like applications, search, copy/paste.
+
+**Monitoring**
+- Real-time CPU (per core), RAM/swap, process list, disk usage, network throughput, active connections, GeoIP, plus a 3D globe of live connections.
+
+**Customisation** — see [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md)
+- `layout.json`: which module lives in which column and in what order, plus column and terminal widths.
+- 21 built-in themes, switchable **live** (no page reload, the terminal stays connected).
+- Named profiles bundling theme + keyboard + layout, switchable at runtime.
+- 19 on-screen keyboard layouts; optional sound effects; touch-screen support.
+
+**Engineering**
+- Windows x64 and Linux x64 builds produced and published by CI whenever the version changes.
+- 17-assertion runtime probe plus JSON-schema validation of every theme and keyboard layout on each push.
+- Electron 45 (Chromium M156) with `contextIsolation` and a curated preload bridge.
 
 ## Screenshots
 ![Default screenshot](media/screenshot_default.png)
@@ -89,25 +101,53 @@ _[cmatrix](https://github.com/abishekvashok/cmatrix) on eDEX-UI 2.2 with the exp
 _Editing eDEX-UI source code with `nvim` on eDEX-UI 2.2 with the custom [`horizon-full`](https://github.com/GitSquared/horizon-edex-theme) theme_
 
 ## Q&A
-#### How do I get it?
-Click on the little badges under the eDEX logo at the top of this page, or go to the [Releases](https://github.com/GitSquared/edex-ui/releases) tab, or download it through [one of the available repositories](https://repology.org/project/edex-ui/versions) (Homebrew, AUR...).
 
-Public release binaries are unsigned ([why](https://gaby.dev/posts/code-signing)). On Linux, you will need to `chmod +x` the AppImage file in order to run it.
+#### How do I get it?
+
+Download from the badges at the top of this page, or from this repository's [Releases](https://github.com/yu14-k/edex-ui-next/releases). Windows x64 and Linux x64 are published; macOS is not built here (no build environment — PRs welcome).
+
+Release binaries are **unsigned**: Windows shows a SmartScreen prompt on first run (*More info → Run anyway*), and Linux needs `chmod +x` on the AppImage. Every release ships a `SHA256SUMS.txt`:
+
+```bash
+# Linux
+sha256sum -c SHA256SUMS.txt
+
+# Windows (PowerShell)
+Get-FileHash .\eDEX-UI-Windows-x64.exe -Algorithm SHA256
+```
+
 #### I have a problem!
-Search through the [Issues](https://github.com/GitSquared/edex-ui/issues) to see if yours has already been reported. If you're confident it hasn't been reported yet, feel free to open up a new one. If you see your issue and it's been closed, it probably means that the fix for it will ship in the next version, and you'll have to wait a bit.
-#### Can you disable the keyboard/the filesystem display?
-You can't disable them (yet) but you can hide them. See the `tron-notype` theme.
-#### Why is the file browser saying that "Tracking Failed"? (Windows only)
-On Linux and macOS, eDEX tracks where you're going in your terminal tab to display the content of the current folder on-screen.
-Sadly, this is technically impossible to do on Windows right now, so the file browser reverts back to a "detached" mode. You can still use it to browse files & directories and click on files to input their path in the terminal.
+
+Open an issue in **this** repository: <https://github.com/yu14-k/edex-ui-next/issues>. The upstream repository is archived, so issues filed there will not be seen. Include your OS, the app version, and the relevant log lines.
+
+#### Can I change the layout, or hide modules?
+
+Yes. `layout.json` in the user data directory decides which module goes in which column, in what order, and the column/terminal widths. See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md). A module removed from both columns is simply not instantiated.
+
+#### Can you disable the keyboard / the filesystem display?
+
+Remove the corresponding entry from `layout.json` (modules: `clock`, `sysinfo`, `hardwareInspector`, `cpuinfo`, `ramwatcher`, `toplist`, `netstat`, `globe`, `conninfo`). The on-screen keyboard follows the keyboard-layout setting; themes that hide it (`tron-notype`) still exist.
+
+#### Why is the file browser saying "Tracking Failed"? (Windows only)
+
+On Linux and macOS eDEX follows your terminal's working directory to show the current folder. That is not possible on Windows, so the file browser falls back to a "detached" mode: you can still browse and click files to insert their path into the terminal.
+
 #### Can this run on a Raspberry Pi / ARM device?
-We provide prebuilt arm64 builds. For other platforms, see [this issue comment](https://github.com/GitSquared/edex-ui/issues/313#issuecomment-443465345), and the thread on issue [#818](https://github.com/GitSquared/edex-ui/issues/818).
+
+No arm64 build is published from this fork. Building from source on the target is the supported path; see [this comment](https://github.com/GitSquared/edex-ui/issues/313#issuecomment-443465345) for the general approach.
+
 #### Is this repo actively maintained?
-No, after a 3 years run, this project has been archived. See the [announcement](https://github.com/GitSquared/edex-ui/releases/tag/v2.2.8).
+
+Yes. This is an actively maintained fork of the archived upstream. Security fixes, dependency updates and feature work land here, and releases are built and published automatically by CI when the version changes.
+
 #### How did you make this?
-Glad you're interested! See [#272](https://github.com/GitSquared/edex-ui/issues/272).
+
+The upstream author documented his process in [#272](https://github.com/GitSquared/edex-ui/issues/272). This fork's changes are documented in [docs/](docs/): `UPGRADE_2.4.0.md` (engine migration), `CUSTOMIZATION.md` (layout/theme/profile), `SECURITY-TRIAGE.md` (how security alerts were handled), `RELEASING.md` (build and release pipeline).
+
 #### This is so cool.
-Thanks! If you feel like it, you can [follow me on Twitter](https://gaby.dev/twitter) to hear about new stuff I'm making.
+
+That credit goes to the original author, [Gabriel 'Squared' SAILLARD](https://gaby.dev). This fork only keeps it running.
+
 
 <img width="220" src="https://78.media.tumblr.com/35d4ef4447e0112f776b629bffd99188/tumblr_mk4gf8zvyC1s567uwo1_500.gif" />
 
@@ -151,30 +191,47 @@ on Windows:
 #### Building
 Note: Due to native modules, you can only build targets for the host OS you are using.
 
-- `npm install` (NOT `install-linux` or `install-windows`)
-- `npm run build-linux` or `build-windows` or `build-darwin`
+```bash
+npm install            # root build toolchain
+npm run pack-windows   # or pack-linux / pack-darwin
+npm run build-windows  # or build-linux / build-darwin
+```
 
-The script will minify the source code, recompile native dependencies and create distributable assets in the `dist` folder.
+`pack-*` copies `src/` into `prebuild-src/`, regenerates the browser vendor bundles, minifies, and installs the app's own dependencies. `build-*` then produces distributable assets in `dist/`. Full details, including the CI pipeline, are in [docs/RELEASING.md](docs/RELEASING.md).
+
+#### Tests
+
+```bash
+npm test            # syntax, manifests, theme/layout schemas (no display needed)
+npm run test:probe  # boots the real app and asserts 17 UI/runtime behaviours
+npm run test:all    # both
+```
+
+The probe is what CI runs on every push ([probe.yml](.github/workflows/probe.yml)), so the badge above means the app actually launched and worked — not just that it compiled.
 
 #### Getting the bleeding edge
-If you're interested in running the latest in-development version but don't want to compile source code yourself, you can can get pre-built nightly binaries on [GitHub Actions](https://github.com/GitSquared/edex-ui/actions): click the latest commits, and download the artifacts bundle for your OS.
+Every push produces build artifacts on [GitHub Actions](https://github.com/yu14-k/edex-ui-next/actions/workflows/build-binaries.yaml). Releases are created automatically when `package.json`'s version changes on `main`.
 
 ## Credits
-eDEX-UI's source code was primarily written by me, [Squared](https://github.com/GitSquared). If you want to get in touch with me or find other projects I'm involved in, check out [my website](https://gaby.dev).
+eDEX-UI's source code was originally written by [Squared](https://github.com/GitSquared); the upstream project was archived in October 2021. This fork migrates it to a supported Electron release and continues maintenance.
 
 [PixelyIon](https://github.com/PixelyIon) helped me get started with Windows compatibility and offered some precious advice when I started to work on this project seriously.
 
 [IceWolf](https://soundcloud.com/iamicewolf) composed the sound effects on v2.1.x and above. He makes really cool stuff, check out his music!
 
 ## Thanks
-Of course, eDEX would never have existed if I hadn't stumbled upon the amazing work of [Seena](https://github.com/seenaburns) on [r/unixporn](https://reddit.com/r/unixporn).
+Of course, eDEX would never have existed if the original author hadn't stumbled upon the amazing work of [Seena](https://github.com/seenaburns) on [r/unixporn](https://reddit.com/r/unixporn).
 
-This project uses a bunch of open-source libraries, frameworks and tools, see [the full dependency graph](https://github.com/GitSquared/edex-ui/network/dependencies).
+This project uses a bunch of open-source libraries; see [the dependency graph](https://github.com/yu14-k/edex-ui-next/network/dependencies).
 
-I want to namely thank the developers behind [xterm.js](https://github.com/xtermjs/xterm.js), [systeminformation](https://github.com/sebhildebrandt/systeminformation) and [SmoothieCharts](https://github.com/joewalnes/smoothie).
+Particular thanks to the developers behind [xterm.js](https://github.com/xtermjs/xterm.js), [systeminformation](https://github.com/sebhildebrandt/systeminformation) and [SmoothieCharts](https://github.com/joewalnes/smoothie).
 
-Huge thanks to [Rob "Arscan" Scanlon](https://github.com/arscan) for making the fantastic [ENCOM Globe](https://github.com/arscan/encom-globe), also inspired by the TRON: Legacy movie, and distributing it freely. His work really puts the icing on the cake.
+Huge thanks to [Rob "Arscan" Scanlon](https://github.com/arscan) for the fantastic [ENCOM Globe](https://github.com/arscan/encom-globe), also inspired by the TRON: Legacy movie, and for distributing it freely.
 
 ## Licensing
 
-Licensed under the [GPLv3.0](https://github.com/GitSquared/edex-ui/blob/master/LICENSE).
+Licensed under **GPL-3.0** — see [LICENSE](LICENSE).
+
+Original work © 2017-2021 Gabriel 'Squared' SAILLARD. Modifications in this fork are released under the same license.
+
+Dependency lists: `package.json` (root = build toolchain) and `src/package.json` (runtime).

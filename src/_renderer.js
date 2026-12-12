@@ -1186,8 +1186,9 @@ window.openSettings = async () => {
         if (i !== window.settings.monitor) monitors += `<option>${i}</option>`;
     }
     let nets = await window.si.networkInterfaces();
-    nets.forEach(net => {
-        if (net.iface !== window.mods.netstat.iface) ifaces += `<option>${window._escapeHtml(net.iface)}</option>`;
+    // A slow/failed si call resolves to null; the settings panel must still open.
+    (Array.isArray(nets) ? nets : []).forEach(net => {
+        if (net && net.iface && net.iface !== window.mods.netstat.iface) ifaces += `<option>${window._escapeHtml(net.iface)}</option>`;
     });
 
     // Unlink the tactile keyboard from the terminal emulator to allow filling in the settings fields

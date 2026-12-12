@@ -2,7 +2,7 @@
   "name": "edex-ui",
   "productName": "eDEX-UI",
   "version": "2.6.0",
-  "description": "eDEX-UI sci-fi interface (fork: Electron 31 + security hardening)",
+  "description": "eDEX-UI sci-fi interface (fork: Electron 45 + security hardening + declarative customization)",
   "keywords": [
     "sci-fi",
     "gui",
@@ -33,7 +33,7 @@
     "color": "5.0.3",
     "geolite2-redist": "4.0.0",
     "howler": "2.2.4",
-    "maxmind": "5.0.8",
+    "maxmind": "5.1.1",
     "mime-types": "^3.0.2",
     "nanoid": "6.0.2",
     "node-pty": "1.1.0",
@@ -41,13 +41,13 @@
     "shell-env": "4.0.3",
     "signale": "1.4.0",
     "smoothie": "1.36.1",
-    "systeminformation": "^5.33.19",
+    "systeminformation": "^5.33.34",
     "username": "7.0.0",
     "which": "7.0.0",
     "ws": "^8.23.2"
   },
   "devDependencies": {
-    "electron": "45.2.3",
+    "electron": "45.7.0",
     "pdfjs-dist": "^6.5.438"
   },
   "overrides": {

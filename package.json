@@ -2,7 +2,7 @@
   "name": "edex-ui",
   "productName": "eDEX-UI",
   "version": "2.6.0",
-  "description": "A science fiction desktop running everywhere. Awesome. (fork: Electron 31 + security hardening)",
+  "description": "A science fiction desktop running everywhere. (fork: Electron 45 + security hardening + declarative customization)",
   "keywords": [
     "desktop",
     "sci-fi",
@@ -122,11 +122,11 @@
     "@electron/rebuild": "^4.2.1",
     "ajv": "^8.20.0",
     "clean-css": "5.3.3",
-    "electron": "45.2.3",
+    "electron": "45.7.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
     "mime-types": "^3.0.2",
-    "node-abi": "^4.40.0",
+    "node-abi": "^4.43.0",
     "node-json-minify": "^3.0.0",
     "terser": "^5.51.4"
   },
